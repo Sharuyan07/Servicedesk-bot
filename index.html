@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICT Servicedesk - Virtuele Assistent</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-wrapper">
+    <div class="chat-shell" role="application" aria-label="ICT Servicedesk Chatbot">
+      <!-- Bovenste balk met merknaam en acties -->
+      <header class="chat-header">
+        <div class="chat-header__brand">
+          <div class="chat-header__logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+            </svg>
+          </div>
+          <div class="chat-header__titles">
+            <h1 class="chat-header__title">ICT Servicedesk</h1>
+            <p class="chat-header__status">
+              <span class="status-dot" aria-hidden="true"></span>
+              Online • Directe hulp &amp; meldingen
+            </p>
+          </div>
+        </div>
+
+        <div class="chat-header__actions">
+          <button
+            type="button"
+            id="tickets-btn"
+            class="header-btn header-btn--secondary"
+            aria-label="Bekijk opgeslagen meldingen"
+            title="Bekijk opgeslagen meldingen"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
+            <span class="header-btn__label">Meldingen</span>
+            <span id="tickets-count" class="tickets-badge" hidden>0</span>
+          </button>
+
+          <button
+            type="button"
+            id="new-chat-btn"
+            class="header-btn"
+            aria-label="Start een nieuw gesprek"
+            title="Start een nieuw gesprek"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10" />
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+            </svg>
+            <span>Nieuw gesprek</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Prominente waarschuwingsbanner voor uitlenen -->
+      <aside class="warning-banner" role="alert" aria-label="Belangrijke mededeling over apparatuur uitlenen">
+        <p class="warning-banner__text">
+          ⚠️ <strong>Let op:</strong> Het uitlenen van laptops, opladers en andere apparatuur is niet mogelijk bij de ICT Servicedesk. Ga hiervoor naar de receptie.
+        </p>
+      </aside>
+
+      <!-- Scrollbare chatruimte -->
+      <main
+        id="chat-messages"
+        class="chat-messages"
+        aria-live="polite"
+        aria-relevant="additions"
+        aria-label="Chatberichten"
+      ></main>
+
+      <!-- Invoerbalk onderaan -->
+      <footer class="chat-footer">
+        <form id="chat-form" class="chat-input-form" autocomplete="off" novalidate>
+          <label for="user-input" class="sr-only">Typ je vraag of probleem</label>
+          <input
+            type="text"
+            id="user-input"
+            class="chat-input"
+            placeholder="Typ hier je vraag of probleem (bijv. wifi, wachtwoord, laptop)..."
+            maxlength="500"
+          />
+          <button
+            type="submit"
+            id="send-btn"
+            class="send-btn"
+            aria-label="Verstuur bericht"
+          >
+            <span class="send-btn__text">Verstuur</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+          </button>
+        </form>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Overzicht van opgeslagen meldingen (demo localStorage) -->
+  <div id="tickets-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tickets-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="tickets-modal-title" class="modal-title">Mijn aangemaakte meldingen</h2>
+          <p class="modal-subtitle">Lokaal opgeslagen in deze browser (demo-omgeving)</p>
+        </div>
+        <button type="button" id="close-modal-btn" class="modal-close-btn" aria-label="Sluit venster">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="tickets-list" class="modal-body"></div>
+
+      <div class="modal-footer">
+        <button type="button" id="clear-tickets-btn" class="btn-outline-danger">Wis opgeslagen meldingen</button>
+        <button type="button" id="modal-done-btn" class="btn-primary">Sluiten</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trefwoordendatabase en chatbotlogica -->
+  <script src="js/keywords.js"></script>
+  <script src="js/chatbot.js"></script>
+</body>
+</html>
